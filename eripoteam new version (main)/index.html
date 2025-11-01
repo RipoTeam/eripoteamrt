@@ -1,0 +1,4117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eRipoTeam - Team Management Platform</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <!-- OneSignal Push Notifications -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "f6cd4d8c-8cf5-4aae-b2eb-00bc0e74ddf7",
+                safari_web_id: "web.onesignal.auto.1d57e1d0-8c15-41b6-b3d9-d9edb77b12f1",
+                notifyButton: {
+                    enable: true,
+                },
+                allowLocalhostAsSecureOrigin: true
+            });
+            
+            console.log('🔔 OneSignal initialized!');
+            
+            // Subscribe user automatically
+            OneSignal.Slidedown.promptPush();
+        });
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --orange: #ff6b35;
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+            
+            /* v4.0 Glassmorphism Variables - ENHANCED */
+            --glass-bg: rgba(255, 255, 255, 0.18);
+            --glass-bg-light: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --glass-shadow-hover: 0 12px 40px 0 rgba(31, 38, 135, 0.5);
+            --blur-amount: 25px;
+            --blur-strong: 30px;
+            --border-radius: 20px;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        /* v4.0 UI Active Class */
+        body.v4-ui {
+            background: linear-gradient(135deg, 
+                #667eea 0%, 
+                #764ba2 35%, 
+                #f093fb 65%, 
+                #f5576c 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Background Elements */
+        body.v4-ui::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: floatPattern 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes floatPattern {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(50px, 50px) rotate(360deg); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'SF Pro Display', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            transition: var(--transition-smooth);
+        }
+
+        /* Dark Theme (Default) */
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1a4a 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* HALLOWEEN CSS REMOVED IN V4.0 - Glassmorphism UI Only */
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b3d 100%);
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .sidebar,
+        body.dark-mode .header {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .modal-content {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+
+        /* HALLOWEEN MODE STYLES REMOVED IN V4.0 */
+
+        /* Update Popup Styles */
+        .update-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .update-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s;
+        }
+
+        .update-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-update {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .update-body h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .update-body ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .update-body ul li {
+            padding: 5px 0;
+            position: relative;
+        }
+
+        .update-body ul li::before {
+            content: '✓';
+            position: absolute;
+            left: -20px;
+            color: #28a745;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Enhanced Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .card {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Sound indicator */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 24px;
+            z-index: 9999;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* HALLOWEEN EYES REMOVED IN V4.0 - Glassmorphism UI Only */
+
+        /* Improve UI sharpness */
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* Halloween eye-container REMOVED in v4.0 */
+        /* Hide eyes when v4 UI is active */
+        body.v4-ui .eye-container {
+            display: none !important;
+        }
+
+        /* AI Message Styling */
+        .ai-message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 18px;
+            padding: 12px 18px;
+            margin: 10px 0;
+            max-width: 85%;
+            margin-left: auto;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .ai-message.assistant {
+            background: white;
+            border-radius: 18px;
+            padding: 12px 18px;
+            margin: 10px 0;
+            max-width: 85%;
+            border: 1px solid #e1e5e9;
+            animation: slideInLeft 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .message-content {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message-bubble {
+            flex: 1;
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Space Background - Stars */
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, white, transparent),
+                radial-gradient(2px 2px at 60px 70px, white, transparent),
+                radial-gradient(1px 1px at 50px 50px, white, transparent),
+                radial-gradient(1px 1px at 130px 80px, white, transparent),
+                radial-gradient(2px 2px at 90px 10px, white, transparent);
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkleStars 3s infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes twinkleStars {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* Shooting Stars */
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8);
+            animation: shootingStar 3s linear infinite;
+        }
+
+        @keyframes shootingStar {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-300px) translateY(300px);
+                opacity: 0;
+            }
+        }
+
+        /* Saturn Planet */
+        .saturn {
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f4e4c1 0%, #e8c9a0 50%, #d4a76a 100%);
+            box-shadow: 
+                inset -20px -20px 50px rgba(0,0,0,0.4),
+                0 0 80px rgba(244, 228, 193, 0.3);
+            animation: rotatePlanet 120s linear infinite;
+        }
+
+        .saturn::before {
+            content: '';
+            position: absolute;
+            top: 45%;
+            left: -50%;
+            width: 200%;
+            height: 30px;
+            border: 3px solid rgba(244, 228, 193, 0.5);
+            border-radius: 50%;
+            transform: rotateX(75deg);
+            box-shadow: 0 0 20px rgba(244, 228, 193, 0.4);
+        }
+
+        /* Earth-like Planet */
+        .earth {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3a7ca5 0%, #2f6690 50%, #16425b 100%);
+            box-shadow: 
+                inset -10px -10px 30px rgba(0,0,0,0.5),
+                0 0 40px rgba(58, 124, 165, 0.4);
+            animation: rotatePlanet 60s linear infinite;
+        }
+
+        /* Mars-like Planet */
+        .mars {
+            position: absolute;
+            top: 60%;
+            left: 5%;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #cd5c5c 0%, #a0463f 50%, #8b3a3a 100%);
+            box-shadow: 
+                inset -8px -8px 20px rgba(0,0,0,0.5),
+                0 0 30px rgba(205, 92, 92, 0.3);
+            animation: rotatePlanet 80s linear infinite reverse;
+        }
+
+        /* Jupiter */
+        .jupiter {
+            position: absolute;
+            top: 30%;
+            right: 15%;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: repeating-linear-gradient(
+                0deg,
+                #d4a373 0px,
+                #c89666 12px,
+                #e8c9a0 24px,
+                #d4a373 36px,
+                #b87f5c 48px
+            );
+            box-shadow: 
+                inset -15px -15px 40px rgba(0,0,0,0.6),
+                0 0 60px rgba(212, 163, 115, 0.4);
+            animation: rotatePlanet 100s linear infinite;
+        }
+
+        /* Neptune */
+        .neptune {
+            position: absolute;
+            bottom: 15%;
+            left: 20%;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4169e1 0%, #1e3a8a 50%, #0f172a 100%);
+            box-shadow: 
+                inset -10px -10px 30px rgba(0,0,0,0.5),
+                0 0 50px rgba(65, 105, 225, 0.5);
+            animation: rotatePlanet 70s linear infinite;
+        }
+
+        /* Moon */
+        .moon {
+            position: absolute;
+            top: 15%;
+            right: 25%;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8e8e8 0%, #c0c0c0 50%, #a0a0a0 100%);
+            box-shadow: 
+                inset -5px -5px 15px rgba(0,0,0,0.4),
+                0 0 25px rgba(232, 232, 232, 0.4);
+            animation: orbitMoon 30s linear infinite;
+        }
+
+        @keyframes orbitMoon {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(50px, -30px); }
+            50% { transform: translate(100px, 0); }
+            75% { transform: translate(50px, 30px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* Asteroids */
+        .asteroid {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #8b7355;
+            border-radius: 40% 50% 60% 50%;
+            box-shadow: 
+                inset -3px -3px 8px rgba(0,0,0,0.5),
+                0 0 10px rgba(139, 115, 85, 0.3);
+            animation: floatAsteroid 15s ease-in-out infinite;
+        }
+
+        @keyframes floatAsteroid {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-30px, -40px) rotate(90deg); }
+            50% { transform: translate(-60px, 0) rotate(180deg); }
+            75% { transform: translate(-30px, 40px) rotate(270deg); }
+        }
+
+        @keyframes rotatePlanet {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Nebula Effect */
+        .login-container::after {
+            content: '';
+            position: absolute;
+            top: 20%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            filter: blur(40px);
+            animation: nebulaFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes nebulaFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            50% { transform: translate(50px, -50px) scale(1.2); opacity: 0.5; }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.37),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            animation: cardFloatIn 1s ease-out;
+        }
+
+        @keyframes cardFloatIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card h2,
+        .login-card p {
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 
+                0 0 30px rgba(102, 126, 234, 0.5),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        /* Login Page Specific Styles */
+        .login-container .form-group label {
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-container .form-group input {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .login-container .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-container .form-group input:focus {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-container .btn {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-container .btn:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 1), rgba(118, 75, 162, 1));
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: var(--transition-smooth);
+        }
+
+        /* v4.0 Glassmorphism Inputs */
+        body.v4-ui .form-group input, 
+        body.v4-ui .form-group select, 
+        body.v4-ui .form-group textarea {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 15px;
+            padding: 14px;
+        }
+
+        body.v4-ui .form-group input::placeholder,
+        body.v4-ui .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        body.v4-ui .form-group input:focus, 
+        body.v4-ui .form-group select:focus, 
+        body.v4-ui .form-group textarea:focus {
+            border-color: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body.v4-ui .form-group label {
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .toggle-switch input:focus + .toggle-slider {
+            box-shadow: 0 0 1px linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* v4.0 Glassmorphism Buttons - ENHANCED */
+        body.v4-ui .btn {
+            background: rgba(102, 126, 234, 0.6) !important;
+            backdrop-filter: blur(20px) saturate(180%) brightness(1.1) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1) !important;
+            border: 2px solid rgba(255,255,255,0.4) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.4),
+                inset 0 0 20px rgba(255, 255, 255, 0.1),
+                inset 0 2px 1px rgba(255, 255, 255, 0.4) !important;
+            border-radius: 15px;
+            font-weight: 700 !important;
+            letter-spacing: 0.5px;
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8) !important;
+        }
+
+        body.v4-ui .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.3), 
+                transparent);
+            transition: left 0.5s;
+        }
+
+        body.v4-ui .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        body.v4-ui .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        body.v4-ui .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error {
+            color: #dc3545;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #28a745;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* App Layout */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .app-container.show {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: var(--transition-smooth);
+        }
+
+        /* v4.0 Glassmorphism Sidebar - ENHANCED */
+        body.v4-ui .sidebar {
+            background: rgba(20, 20, 40, 0.85) !important;
+            backdrop-filter: blur(40px) saturate(180%) brightness(1.1) !important;
+            -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1) !important;
+            border-right: 2px solid rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 
+                4px 0 30px rgba(0,0,0,0.6),
+                inset 0 0 40px rgba(255,255,255,0.03),
+                inset -1px 0 1px rgba(255,255,255,0.2) !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+
+        /* Scrollbar styling for v4 UI sidebar */
+        body.v4-ui .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        body.v4-ui .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        body.v4-ui .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        body.v4-ui .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        body.v4-ui .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                rgba(255,255,255,0.1) 0%, 
+                transparent 100%);
+            pointer-events: none;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        /* Desktop: Keep sidebar open */
+        @media (min-width: 769px) {
+            .sidebar .close-btn {
+                display: none !important;
+            }
+            
+            .sidebar-overlay {
+                display: none !important;
+            }
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e1e5e9;
+            position: relative;
+            z-index: 1;
+        }
+
+        body.v4-ui .sidebar-header {
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        body.v4-ui .sidebar-header h2 {
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.v4-ui .nav-item {
+            color: rgba(255,255,255,0.9);
+            margin: 5px 10px;
+            border-radius: 12px;
+            border-left: none;
+        }
+
+        body.v4-ui .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.2), 
+                transparent);
+            transition: left 0.5s;
+        }
+
+        body.v4-ui .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #f8f9fa;
+            border-left-color: #667eea;
+        }
+
+        body.v4-ui .nav-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateX(5px);
+        }
+
+        body.v4-ui .nav-item.active {
+            background: rgba(255,255,255,0.25);
+            border-left: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            color: white;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 20px;
+            transition: margin-left 0.3s;
+        }
+
+        .main-content.sidebar-open {
+            margin-left: 250px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            transition: var(--transition-smooth);
+        }
+
+        /* v4.0 Glassmorphism Header - ENHANCED */
+        body.v4-ui .header {
+            background: rgba(30, 30, 60, 0.75) !important;
+            backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            border: 2px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.5),
+                inset 0 0 40px rgba(255, 255, 255, 0.05),
+                inset 0 2px 1px rgba(255, 255, 255, 0.3) !important;
+            border-radius: var(--border-radius);
+        }
+
+        body.v4-ui .header h2,
+        body.v4-ui .header h1,
+        body.v4-ui .header p,
+        body.v4-ui .header span,
+        body.v4-ui .header div {
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+        }
+
+        body.v4-ui #pageTitle {
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .notifications {
+            position: relative;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notifications-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            min-width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .notifications-dropdown.show {
+            display: block;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #e1e5e9;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* v4.0 Glassmorphism Cards - ENHANCED CONTRAST */
+        body.v4-ui .card {
+            background: rgba(30, 30, 60, 0.7) !important;
+            backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.5),
+                inset 0 0 40px rgba(255, 255, 255, 0.05),
+                inset 0 2px 1px rgba(255, 255, 255, 0.3) !important;
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fix text visibility in v4 UI */
+        body.v4-ui .card h2,
+        body.v4-ui .card h3,
+        body.v4-ui .card h4,
+        body.v4-ui .card p,
+        body.v4-ui .card span,
+        body.v4-ui .card div,
+        body.v4-ui .card label,
+        body.v4-ui .card a,
+        body.v4-ui .card-title,
+        body.v4-ui .card-value {
+            color: white !important;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        body.v4-ui .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.2), 
+                transparent);
+            transition: left 0.5s;
+        }
+
+        body.v4-ui .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        body.v4-ui .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--glass-shadow-hover);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Custom Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transition: var(--transition-smooth);
+            animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* v4.0 Glassmorphism Modal - ENHANCED */
+        body.v4-ui .modal {
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        body.v4-ui .modal-content {
+            background: rgba(30, 30, 60, 0.85) !important;
+            backdrop-filter: blur(40px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.2) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0,0,0,0.6),
+                inset 0 0 40px rgba(255, 255, 255, 0.05),
+                inset 0 2px 1px rgba(255, 255, 255, 0.3) !important;
+            border-radius: var(--border-radius);
+        }
+
+        body.v4-ui .modal-title {
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8) !important;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        /* Attendance Page */
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .user-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .attendance-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .attendance-buttons button {
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+
+        .attendance-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .attendance-buttons button.selected {
+            border: 2px solid rgba(255,255,255,0.5);
+            font-weight: bold;
+        }
+
+        .attendance-status {
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .attendance-status.not-recorded {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .attendance-status.recorded {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Social Page */
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .user-profile {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Chat Page - Enhanced UI */
+        .chat-container {
+            display: flex;
+            height: 70vh;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chat-sidebar {
+            width: 250px;
+            background: #f8f9fa;
+            border-right: 1px solid #e1e5e9;
+            padding: 20px;
+        }
+
+        .chat-sidebar h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .online-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .online-user:hover {
+            background: #e9ecef;
+        }
+
+        .online-user.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message.sent {
+            flex-direction: row-reverse;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .message.sent .message-bubble {
+            background: #667eea;
+            color: white;
+        }
+
+        .message-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e1e5e9;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .chat-input button {
+            margin-left: 10px;
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        /* AI Page - Enhanced UI */
+        .ai-chat {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .ai-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .ai-message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .ai-message.user {
+            background: #667eea;
+            color: white;
+            margin-left: 20%;
+        }
+
+        .ai-message.assistant {
+            background: white;
+            border-left: 4px solid #667eea;
+        }
+
+        .ai-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .chip:hover {
+            background: #e9ecef;
+        }
+
+        .ai-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input-container input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e1e5e9;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .ai-input-container button {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        /* Onboarding */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            display: none;
+        }
+
+        .onboarding-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .onboarding-step {
+            display: none;
+        }
+
+        .onboarding-step.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e1e5e9;
+        }
+
+        .step-dot.active {
+            background: #667eea;
+        }
+
+        /* Sidebar Overlay for Mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80%;
+                max-width: 300px;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.3);
+            }
+
+            .sidebar .close-btn {
+                display: block !important;
+                font-size: 28px;
+                color: #ff6b35 !important;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+
+            .sidebar .close-btn:hover {
+                transform: rotate(90deg);
+            }
+
+            .main-content.sidebar-open {
+                margin-left: 0;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            /* Social Page Responsive */
+            #socialPage > div {
+                grid-template-columns: 1fr !important;
+            }
+            
+            /* Attendance Grid Responsive */
+            .attendance-grid {
+                grid-template-columns: 1fr !important;
+            }
+            
+            /* User Card Responsive */
+            .user-card {
+                max-width: 100%;
+            }
+            
+            /* Post actions responsive */
+            .post div[style*="display: flex"] {
+                flex-wrap: wrap;
+            }
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Live Streaming Styles */
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .live-indicator {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        .stream-video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .stream-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .stream-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            color: white;
+            z-index: 10;
+        }
+
+        .stream-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .stream-control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .stream-control-btn.active {
+            background: #28a745;
+            color: white;
+        }
+
+        .stream-control-btn.inactive {
+            background: #dc3545;
+            color: white;
+        }
+
+        .stream-control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .live-stream-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .live-stream-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .live-stream-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .live-stream-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            position: relative;
+        }
+
+        .live-stream-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .live-stream-info {
+            padding: 15px;
+        }
+
+        .viewer-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stream-chat {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .stream-chat-message {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stream-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .stream-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* ==================== MOBILE BOTTOM NAVIGATION (v4.0) ==================== */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 10px 0;
+            z-index: 1001;
+        }
+
+        body.v4-ui .mobile-bottom-nav {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
+            -webkit-backdrop-filter: blur(var(--blur-amount));
+            border-top: 1px solid var(--glass-border);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+
+        .mobile-bottom-nav.active {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            color: #666;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+            border-radius: 12px;
+            flex: 1;
+            max-width: 80px;
+        }
+
+        body.v4-ui .mobile-nav-item {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .mobile-nav-item .icon {
+            font-size: 24px;
+            transition: var(--transition-smooth);
+        }
+
+        .mobile-nav-item .label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .mobile-nav-item.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        body.v4-ui .mobile-nav-item.active {
+            color: white;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .mobile-nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .mobile-nav-more {
+            position: relative;
+        }
+
+        .mobile-more-menu {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px;
+            margin-bottom: 10px;
+            min-width: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        body.v4-ui .mobile-more-menu {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
+            -webkit-backdrop-filter: blur(var(--blur-amount));
+            border: 1px solid var(--glass-border);
+        }
+
+        .mobile-more-menu.show {
+            display: block;
+            animation: slideUpFade 0.3s ease-out;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .mobile-more-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition-smooth);
+        }
+
+        body.v4-ui .mobile-more-item {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .mobile-more-item:hover {
+            background: #f8f9fa;
+        }
+
+        body.v4-ui .mobile-more-item:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* Show mobile nav on small screens when v4 UI enabled */
+        @media (max-width: 768px) {
+            body.v4-ui .mobile-bottom-nav {
+                display: flex !important;
+            }
+
+            body.v4-ui .main-content {
+                padding-bottom: 80px;
+                margin-left: 0 !important;
+            }
+
+            /* HIDE desktop sidebar on mobile */
+            body.v4-ui .sidebar {
+                display: none !important;
+            }
+
+            /* Hide menu button on mobile v4 UI */
+            body.v4-ui .menu-btn {
+                display: none !important;
+            }
+        }
+
+        /* Desktop improvements for v4 UI */
+        @media (min-width: 769px) {
+            body.v4-ui .sidebar {
+                transform: translateX(0);
+                display: block !important;
+            }
+
+            body.v4-ui .main-content {
+                margin-left: 250px;
+            }
+
+            /* Hide mobile nav on desktop */
+            body.v4-ui .mobile-bottom-nav {
+                display: none !important;
+            }
+        }
+
+        /* Smooth Page Transitions */
+        .page {
+            animation: pageSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes pageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading Spinner for v4 UI */
+        body.v4-ui .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+        }
+
+        /* Table improvements for v4 UI */
+        body.v4-ui .table {
+            background: transparent;
+        }
+
+        body.v4-ui .table th {
+            background: rgba(255,255,255,0.2) !important;
+            color: white !important;
+            border-bottom: 2px solid rgba(255,255,255,0.3) !important;
+            font-weight: 700 !important;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4) !important;
+        }
+
+        body.v4-ui .table td {
+            color: white !important;
+            border-bottom: 1px solid rgba(255,255,255,0.15) !important;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3) !important;
+        }
+
+        body.v4-ui .table tr:hover {
+            background: rgba(255,255,255,0.12) !important;
+        }
+
+        /* COMPREHENSIVE TEXT VISIBILITY FIX FOR V4 UI - ENHANCED */
+        body.v4-ui,
+        body.v4-ui * {
+            color: white !important;
+        }
+
+        body.v4-ui h1,
+        body.v4-ui h2,
+        body.v4-ui h3,
+        body.v4-ui h4,
+        body.v4-ui h5,
+        body.v4-ui h6 {
+            color: white !important;
+            text-shadow: 
+                0 2px 10px rgba(0,0,0,0.9),
+                0 0 20px rgba(0,0,0,0.5),
+                1px 1px 3px rgba(0,0,0,0.8) !important;
+            font-weight: 700 !important;
+        }
+
+        body.v4-ui p,
+        body.v4-ui span,
+        body.v4-ui div,
+        body.v4-ui label,
+        body.v4-ui a,
+        body.v4-ui li,
+        body.v4-ui td,
+        body.v4-ui th,
+        body.v4-ui strong,
+        body.v4-ui small {
+            color: white !important;
+            text-shadow: 
+                0 1px 6px rgba(0,0,0,0.7),
+                0 0 10px rgba(0,0,0,0.4),
+                1px 1px 2px rgba(0,0,0,0.6) !important;
+        }
+
+        /* Page content */
+        body.v4-ui .page {
+            color: white !important;
+        }
+
+        body.v4-ui .page * {
+            color: white !important;
+        }
+
+        /* Ensure checkboxes and radios are visible */
+        body.v4-ui input[type="checkbox"],
+        body.v4-ui input[type="radio"] {
+            filter: brightness(2) contrast(1.2);
+        }
+
+        /* EXTREME LIQUID GLASS - Additional Elements - ENHANCED */
+        body.v4-ui .stats-card,
+        body.v4-ui .user-card,
+        body.v4-ui .activity-item,
+        body.v4-ui .notification-item,
+        body.v4-ui .comment-card,
+        body.v4-ui .post-card {
+            background: rgba(30, 30, 60, 0.7) !important;
+            backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.5),
+                inset 0 0 40px rgba(255, 255, 255, 0.05),
+                inset 0 2px 1px rgba(255, 255, 255, 0.3) !important;
+            border-radius: 20px !important;
+        }
+
+        /* Glass effect for badges and tags */
+        body.v4-ui .badge,
+        body.v4-ui .tag,
+        body.v4-ui .status-badge {
+            background: rgba(255, 255, 255, 0.25) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            color: white !important;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.4) !important;
+            font-weight: 700 !important;
+        }
+
+        /* Enhanced dropdown/select styling */
+        body.v4-ui select option {
+            background: rgba(102, 126, 234, 0.95) !important;
+            color: white !important;
+        }
+
+        /* User avatar glow */
+        body.v4-ui .user-avatar {
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.3),
+                0 4px 15px rgba(0, 0, 0, 0.3) !important;
+            border: 2px solid rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* Enhanced scrollbar for all glass elements */
+        body.v4-ui *::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        body.v4-ui *::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        body.v4-ui *::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.v4-ui *::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Main content area glass effect */
+        body.v4-ui .main-content {
+            position: relative;
+        }
+
+        body.v4-ui .main-content::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Extreme glass effect for specific dashboard cards */
+        body.v4-ui .dashboard-stats .card {
+            background: rgba(30, 30, 60, 0.7) !important;
+            backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+        }
+
+        /* Fix ALL tables to have dark glass rows */
+        body.v4-ui .table-container,
+        body.v4-ui .table tbody,
+        body.v4-ui .table tbody tr {
+            background: transparent !important;
+        }
+
+        body.v4-ui .table tbody tr {
+            background: rgba(255, 255, 255, 0.05) !important;
+            transition: background 0.3s !important;
+        }
+
+        body.v4-ui .table tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        body.v4-ui .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+        }
+
+        /* Activity items dark glass */
+        body.v4-ui .activity-item,
+        body.v4-ui .activity-card {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(10px) !important;
+            margin-bottom: 10px !important;
+            border-radius: 12px !important;
+            padding: 15px !important;
+        }
+
+        body.v4-ui .activity-item:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        /* Welcome section enhancement - DARK GLASS */
+        body.v4-ui #welcomeSection {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.6), rgba(118, 75, 162, 0.6)) !important;
+            backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.2) !important;
+            border: 2px solid rgba(255, 255, 255, 0.4) !important;
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.4),
+                inset 0 0 40px rgba(255, 255, 255, 0.1),
+                inset 0 2px 1px rgba(255, 255, 255, 0.4) !important;
+        }
+
+        body.v4-ui #welcomeSection * {
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8) !important;
+        }
+
+        /* Quick actions buttons */
+        body.v4-ui .quick-action-btn {
+            background: rgba(102, 126, 234, 0.5) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            border: 2px solid rgba(255, 255, 255, 0.4) !important;
+            color: white !important;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+        }
+
+        /* FIX ALL REMAINING WHITE BACKGROUNDS */
+        
+        /* Table wrapper backgrounds */
+        body.v4-ui .table-wrapper,
+        body.v4-ui .table-responsive {
+            background: transparent !important;
+        }
+
+        /* All list items and rows */
+        body.v4-ui .list-item,
+        body.v4-ui .row-item,
+        body.v4-ui tr,
+        body.v4-ui li {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        /* Specific page content wrappers */
+        body.v4-ui .page-content,
+        body.v4-ui .content-wrapper,
+        body.v4-ui .main-wrapper {
+            background: transparent !important;
+        }
+
+        /* Form rows and groups in cards */
+        body.v4-ui .card .form-row,
+        body.v4-ui .card .input-group,
+        body.v4-ui .card .form-section {
+            background: rgba(255, 255, 255, 0.05) !important;
+            padding: 10px !important;
+            border-radius: 8px !important;
+            margin-bottom: 10px !important;
+        }
+
+        /* Any remaining white boxes */
+        body.v4-ui .white-box,
+        body.v4-ui .content-box,
+        body.v4-ui .info-box {
+            background: rgba(30, 30, 60, 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        /* Data rows in tables */
+        body.v4-ui tbody tr td {
+            background: transparent !important;
+        }
+
+        /* Alternating row colors for better readability */
+        body.v4-ui tbody tr:nth-child(odd) {
+            background: rgba(255, 255, 255, 0.03) !important;
+        }
+
+        body.v4-ui tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.07) !important;
+        }
+
+        /* List groups and containers */
+        body.v4-ui .list-group,
+        body.v4-ui .list-container {
+            background: transparent !important;
+        }
+
+        body.v4-ui .list-group-item {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            margin-bottom: 8px !important;
+            border-radius: 10px !important;
+        }
+
+        body.v4-ui .list-group-item:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        /* Tip boxes and alert boxes */
+        body.v4-ui .tip-box,
+        body.v4-ui .alert,
+        body.v4-ui .info {
+            background: rgba(30, 30, 60, 0.6) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            border: 2px solid rgba(255, 255, 255, 0.25) !important;
+        }
+
+        /* NUCLEAR OPTION - Force all direct children of cards */
+        body.v4-ui .card > div:not(.card-header):not(.card-title),
+        body.v4-ui .card > section,
+        body.v4-ui .card > article {
+            background: transparent !important;
+        }
+
+        /* Remove any default white backgrounds */
+        body.v4-ui * {
+            background-color: transparent !important;
+        }
+
+        /* Re-apply dark glass to specific elements */
+        body.v4-ui .card,
+        body.v4-ui .sidebar,
+        body.v4-ui .header,
+        body.v4-ui .modal-content,
+        body.v4-ui .btn {
+            background: var(--glass-bg) !important;
+        }
+
+        body.v4-ui .card {
+            background: rgba(30, 30, 60, 0.7) !important;
+        }
+
+        body.v4-ui .sidebar {
+            background: rgba(20, 20, 40, 0.85) !important;
+        }
+
+        body.v4-ui .btn {
+            background: rgba(102, 126, 234, 0.6) !important;
+        }
+
+        /* ==================== V4 CHAT PAGE STYLING ==================== */
+        
+        /* Chat container glassmorphism */
+        body.v4-ui .chat-container {
+            background: transparent !important;
+            box-shadow: none !important;
+            height: calc(100vh - 250px) !important;
+            display: grid !important;
+            grid-template-columns: 280px 1fr !important;
+            grid-template-rows: 1fr auto !important;
+            gap: 0 !important;
+        }
+
+        /* Chat sidebar - dark glass */
+        body.v4-ui .chat-sidebar {
+            background: rgba(20, 20, 40, 0.75) !important;
+            backdrop-filter: blur(25px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+            border-right: 2px solid rgba(255, 255, 255, 0.2) !important;
+            padding: 20px !important;
+            overflow-y: auto !important;
+            grid-row: 1 / 3 !important;
+        }
+
+        body.v4-ui .chat-sidebar h4 {
+            color: white !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+            margin-bottom: 20px !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+        }
+
+        /* Online user items - glass cards */
+        body.v4-ui .online-user {
+            background: rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(10px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 12px !important;
+            padding: 12px !important;
+            margin-bottom: 10px !important;
+            transition: all 0.3s !important;
+        }
+
+        body.v4-ui .online-user:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            transform: translateX(5px) !important;
+        }
+
+        body.v4-ui .online-user.selected {
+            background: rgba(102, 126, 234, 0.6) !important;
+            border-color: rgba(255, 255, 255, 0.4) !important;
+        }
+
+        /* Chat messages area - dark glass */
+        body.v4-ui .chat-messages {
+            background: rgba(30, 30, 60, 0.5) !important;
+            backdrop-filter: blur(20px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+            padding: 25px !important;
+            overflow-y: auto !important;
+            grid-column: 2 !important;
+            grid-row: 1 !important;
+        }
+
+        /* Message bubbles - glass style */
+        body.v4-ui .message-bubble {
+            background: rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            padding: 14px 18px !important;
+            border-radius: 20px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+        }
+
+        body.v4-ui .message.sent .message-bubble {
+            background: rgba(102, 126, 234, 0.7) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        body.v4-ui .message-info {
+            color: rgba(255, 255, 255, 0.7) !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+        }
+
+        /* Chat input area - glass */
+        body.v4-ui .chat-input {
+            background: rgba(20, 20, 40, 0.8) !important;
+            backdrop-filter: blur(25px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+            border-top: 2px solid rgba(255, 255, 255, 0.2) !important;
+            padding: 20px !important;
+            grid-column: 2 !important;
+            grid-row: 2 !important;
+        }
+
+        body.v4-ui .chat-input input {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(10px) !important;
+            border: 2px solid rgba(255, 255, 255, 0.25) !important;
+            color: white !important;
+            border-radius: 25px !important;
+            padding: 14px 20px !important;
+            font-size: 15px !important;
+        }
+
+        body.v4-ui .chat-input input::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        body.v4-ui .chat-input input:focus {
+            border-color: rgba(255, 255, 255, 0.5) !important;
+            background: rgba(255, 255, 255, 0.15) !important;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3) !important;
+        }
+
+        body.v4-ui .chat-input button {
+            background: rgba(102, 126, 234, 0.7) !important;
+            backdrop-filter: blur(15px) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            padding: 14px 28px !important;
+            font-weight: 700 !important;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+        }
+
+        body.v4-ui .chat-input button:hover {
+            background: rgba(102, 126, 234, 0.9) !important;
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        /* Mobile responsive chat */
+        @media (max-width: 768px) {
+            body.v4-ui .chat-container {
+                grid-template-columns: 1fr !important;
+                grid-template-rows: auto 1fr auto !important;
+                height: calc(100vh - 180px) !important;
+            }
+
+            body.v4-ui .chat-sidebar {
+                grid-row: 1 !important;
+                grid-column: 1 !important;
+                max-height: 200px !important;
+                border-right: none !important;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+            }
+
+            body.v4-ui .chat-messages {
+                grid-row: 2 !important;
+                grid-column: 1 !important;
+            }
+
+            body.v4-ui .chat-input {
+                grid-row: 3 !important;
+                grid-column: 1 !important;
+            }
+
+            body.v4-ui .online-user {
+                display: inline-flex !important;
+                margin-right: 10px !important;
+                margin-bottom: 10px !important;
+                padding: 8px 12px !important;
+                font-size: 14px !important;
+            }
+
+            body.v4-ui .chat-sidebar h4 {
+                font-size: 16px !important;
+                margin-bottom: 12px !important;
+            }
+        }
+
+        /* Scrollbar for chat sidebar */
+        body.v4-ui .chat-sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        body.v4-ui .chat-sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        body.v4-ui .chat-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        /* Scrollbar for chat messages */
+        body.v4-ui .chat-messages::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        body.v4-ui .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        body.v4-ui .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        body.v4-ui .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* User avatar in chat */
+        body.v4-ui .online-user .user-avatar,
+        body.v4-ui .message .user-avatar {
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+        }
+
+        /* Empty state message */
+        body.v4-ui .chat-messages p {
+            color: rgba(255, 255, 255, 0.6) !important;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="logo">RT</div>
+            <h2>Welcome to eRipoTeam</h2>
+            <p>Sign in to your account</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group password-container">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁️</button>
+                </div>
+                <button type="submit" class="btn" id="loginBtn">Sign In</button>
+            </form>
+            
+            <div id="loginError" class="error hidden"></div>
+        </div>
+        
+        <!-- Space Elements -->
+        <div class="saturn"></div>
+        <div class="jupiter"></div>
+        <div class="earth"></div>
+        <div class="mars"></div>
+        <div class="neptune"></div>
+        <div class="moon"></div>
+        <div class="asteroid"></div>
+        <div class="asteroid" style="top: 60%; left: 20%; animation-delay: 2s;"></div>
+        <div class="asteroid" style="top: 30%; left: 70%; animation-delay: 4s;"></div>
+        <div class="shooting-star" style="top: 10%; left: 80%; animation-delay: 0s;"></div>
+        <div class="shooting-star" style="top: 30%; left: 60%; animation-delay: 1s;"></div>
+        <div class="shooting-star" style="top: 50%; left: 90%; animation-delay: 2s;"></div>
+        <div class="shooting-star" style="top: 70%; left: 70%; animation-delay: 0.5s;"></div>
+        <div class="shooting-star" style="top: 20%; left: 40%; animation-delay: 1.5s;"></div>
+        <div class="shooting-star" style="top: 80%; left: 50%; animation-delay: 3s;"></div>
+        <div class="shooting-star" style="top: 40%; left: 85%; animation-delay: 2.5s;"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <!-- Eyes removed - no longer Halloween themed -->
+
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+        
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="logo">RT</div>
+                        <h3>eRipoTeam</h3>
+                    </div>
+                    <button id="closeSidebarBtn" class="close-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #667eea; padding: 5px; display: none;" onclick="closeSidebar()">✕</button>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">📊 Dashboard</a>
+                <a href="#" class="nav-item" data-page="tasks">✅ Tasks</a>
+                <a href="#" class="nav-item" data-page="warnings">⚠️ Warnings</a>
+                <a href="#" class="nav-item" data-page="bans">🚫 Bans</a>
+                <a href="#" class="nav-item" data-page="attendance">📅 Attendance</a>
+                <a href="#" class="nav-item" data-page="ratings">⭐ Ratings</a>
+                <a href="#" class="nav-item" data-page="users" id="usersNavItem">👥 Users</a>
+                <a href="#" class="nav-item" data-page="social">📱 Social</a>
+                <a href="#" class="nav-item" data-page="livestreams">🎥 Live Streams</a>
+                <a href="#" class="nav-item" data-page="meetings">📋 Meetings</a>
+                <a href="#" class="nav-item" data-page="chat">💬 Chat</a>
+                <a href="#" class="nav-item" data-page="ai">🤖 Ripo AI</a>
+                <a href="#" class="nav-item" data-page="games">🎮 Games</a>
+                <a href="#" class="nav-item" data-page="updates">🆕 Updates</a>
+                <a href="#" class="nav-item" data-page="reports" id="reportsNavItem">📋 Reports</a>
+                <a href="#" class="nav-item" data-page="betaFeatures" id="betaFeaturesNavItem" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">🧪 Beta Features</a>
+                <a href="#" class="nav-item" data-page="settings">⚙️ Settings</a>
+                <a href="#" class="nav-item" onclick="signOut()">🚪 Sign Out</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <button id="menuBtn" class="menu-btn">☰</button>
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="user-info">
+                    <div class="notifications" onclick="toggleNotificationsDropdown()">
+                        🔔
+                        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+                        <div class="notifications-dropdown" id="notificationsDropdown">
+                            <div id="notificationsList">
+                                <p style="padding: 20px; text-align: center; color: #666;">No notifications</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName">User</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <!-- Welcome Section -->
+                <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-bottom: 20px;">
+                    <div style="padding: 25px;">
+                        <h2 style="margin: 0 0 10px 0; font-size: 28px;">👋 Welcome back, <span id="dashboardUserName">User</span>!</h2>
+                        <p style="margin: 0; opacity: 0.9; font-size: 16px;">Here's what's happening today</p>
+                        <div style="margin-top: 15px; display: flex; gap: 15px; flex-wrap: wrap;">
+                            <div style="background: rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 12px; opacity: 0.8;">Your Role</div>
+                                <div style="font-size: 18px; font-weight: bold;" id="dashboardUserRole">Member</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 12px; opacity: 0.8;">Today's Date</div>
+                                <div style="font-size: 18px; font-weight: bold;" id="dashboardDate">-</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.2); padding: 10px 15px; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 12px; opacity: 0.8;">Time</div>
+                                <div style="font-size: 18px; font-weight: bold;" id="dashboardTime">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Active Members</h3>
+                        </div>
+                        <div class="card-value" id="activeMembers">0</div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm" onclick="showModal('userModal')" id="viewUsersBtn">View Users</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Open Tasks</h3>
+                        </div>
+                        <div class="card-value" id="openTasks">0</div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm" onclick="showModal('taskModal')" id="createTaskBtn">Create Task</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Warnings</h3>
+                        </div>
+                        <div class="card-value" id="totalWarnings">0</div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm" onclick="showModal('warningModal')" id="createWarningBtn">Create Warning</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Bans</h3>
+                        </div>
+                        <div class="card-value" id="totalBans">0</div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm" onclick="showModal('banModal')" id="createBanBtn">Create Ban</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+                    <div style="padding: 20px;">
+                        <h3 style="margin: 0 0 15px 0;">⚡ Quick Actions</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                            <button onclick="showModal('taskModal')" style="background: rgba(255,255,255,0.3); border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; font-weight: 600; backdrop-filter: blur(10px); transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.3)'">
+                                ✅ Create Task
+                            </button>
+                            <button onclick="showPage('attendance')" style="background: rgba(255,255,255,0.3); border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; font-weight: 600; backdrop-filter: blur(10px); transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.3)'">
+                                📋 Attendance
+                            </button>
+                            <button onclick="showPage('social')" style="background: rgba(255,255,255,0.3); border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; font-weight: 600; backdrop-filter: blur(10px); transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.3)'">
+                                📱 Social
+                            </button>
+                            <button onclick="showPage('livestreams')" style="background: rgba(255,255,255,0.3); border: none; padding: 12px; border-radius: 10px; color: white; cursor: pointer; font-weight: 600; backdrop-filter: blur(10px); transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.3)'">
+                                🎥 Live Streams
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Recent Activity</h3>
+                    </div>
+                    <div id="recentActivity">
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+
+                <!-- My Tasks Widget -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📝 My Tasks</h3>
+                        <button class="btn btn-sm" onclick="showPage('tasks')">View All</button>
+                    </div>
+                    <div id="dashboardMyTasks">
+                        <p style="text-align: center; color: #999; padding: 20px;">Loading tasks...</p>
+                    </div>
+                </div>
+
+                <!-- Productivity Tip -->
+                <div class="card" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white;">
+                    <div style="padding: 20px;">
+                        <h3 style="margin: 0 0 10px 0;">💡 Tip of the Day</h3>
+                        <p id="productivityTip" style="margin: 0; font-size: 15px; line-height: 1.6; opacity: 0.95;">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Page -->
+            <div id="tasksPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Tasks</h3>
+                        <button class="btn btn-sm" onclick="showModal('taskModal')" id="createTaskBtn2">Create Task</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Assigned To</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasksTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center;">No tasks found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Personal To-Do Tasks Section -->
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">✅ My Personal To-Do List</h3>
+                        <button class="btn btn-sm" onclick="showPersonalTaskModal()">➕ Add Personal Task</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Notes</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="personalTasksBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">No personal tasks yet. Click "Add Personal Task" to create one!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warnings Page -->
+            <div id="warningsPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Warnings</h3>
+                        <button class="btn btn-sm" onclick="showModal('warningModal')" id="createWarningBtn2">Create Warning</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                    <th>Issuer</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="warningsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">No warnings found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bans Page -->
+            <div id="bansPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Bans</h3>
+                        <button class="btn btn-sm" onclick="showModal('banModal')" id="createBanBtn2">Create Ban</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                    <th>Issuer</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bansTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">No bans found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="attendancePage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Attendance Records</h3>
+                        <div>
+                            <input type="date" id="attendanceDate" style="margin-right: 10px; padding: 8px; border: 1px solid #e1e5e9; border-radius: 5px;">
+                            <button class="btn btn-sm" onclick="loadAttendanceForDate()">Load Date</button>
+                            <button class="btn btn-sm btn-success" onclick="saveAttendance()">Save Attendance</button>
+                        </div>
+                    </div>
+                    <div id="attendanceStatus" class="attendance-status not-recorded">
+                        Write attendance today for <span id="currentDate"></span>
+                    </div>
+                    
+                    <!-- Attendance Statistics -->
+                    <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                        <div style="padding: 20px;">
+                            <h3 style="margin: 0 0 15px 0;">📊 Attendance Statistics</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                    <div style="font-size: 12px; opacity: 0.8;">Total Present Today</div>
+                                    <div style="font-size: 28px; font-weight: bold;" id="statTotalPresent">0</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                    <div style="font-size: 12px; opacity: 0.8;">Total Absent Today</div>
+                                    <div style="font-size: 28px; font-weight: bold;" id="statTotalAbsent">0</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                    <div style="font-size: 12px; opacity: 0.8;">Attendance Rate</div>
+                                    <div style="font-size: 28px; font-weight: bold;" id="statAttendanceRate">0%</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                    <div style="font-size: 12px; opacity: 0.8;">Not Recorded</div>
+                                    <div style="font-size: 28px; font-weight: bold;" id="statNotRecorded">0</div>
+                                </div>
+                            </div>
+                            <button onclick="showAttendanceReport()" class="btn" style="margin-top: 15px; background: white; color: #667eea;">
+                                📈 View Detailed Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="attendance-grid" id="attendanceGrid">
+                        <!-- User cards will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Attendance Report Modal -->
+                <div id="attendanceReportModal" class="modal">
+                    <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+                        <div class="modal-header">
+                            <h3 class="modal-title">📊 Detailed Attendance Report</h3>
+                            <button class="close-btn" onclick="hideModal('attendanceReportModal')">&times;</button>
+                        </div>
+                        <div style="padding: 20px;">
+                            <!-- Filter Options -->
+                            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                                <select id="reportUserFilter" style="padding: 8px; border-radius: 5px; border: 1px solid #e1e5e9;">
+                                    <option value="all">All Users</option>
+                                </select>
+                                <select id="reportTimeFilter" style="padding: 8px; border-radius: 5px; border: 1px solid #e1e5e9;">
+                                    <option value="week">Last 7 Days</option>
+                                    <option value="month">Last 30 Days</option>
+                                    <option value="all">All Time</option>
+                                </select>
+                                <button onclick="generateAttendanceReport()" class="btn btn-sm">Generate Report</button>
+                            </div>
+                            
+                            <!-- Report Results -->
+                            <div id="attendanceReportResults">
+                                <p style="text-align: center; color: #666;">Click "Generate Report" to view attendance statistics</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ratings Page -->
+            <div id="ratingsPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">User Ratings</h3>
+                        <button class="btn btn-sm" onclick="showModal('ratingModal')" id="createRatingBtn">Add Rating</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Rating</th>
+                                    <th>Date</th>
+                                    <th>Rated By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ratingsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">No ratings found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div id="usersPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Team Members</h3>
+                        <button class="btn btn-sm" onclick="showModal('createUserModal')" id="createUserBtn" style="display: none;">Create User</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Avatar</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Verified</th>
+                                    <th>Status</th>
+                                    <th>Last Seen</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center;">No users found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Posts Page -->
+            <div id="socialPage" class="page">
+                <div style="display: grid; grid-template-columns: 300px 1fr; gap: 20px;">
+                    <!-- Sidebar for User Suggestions -->
+                    <div>
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div class="card-header">
+                                <h3 class="card-title">👥 Suggested Users</h3>
+                            </div>
+                            <div id="suggestedUsers" style="max-height: 400px; overflow-y: auto;">
+                                <p style="text-align: center; padding: 20px;">Loading suggestions...</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">🔍 Search</h3>
+                            </div>
+                            <div style="padding: 15px;">
+                                <input type="text" id="socialSearch" placeholder="Search users or posts..." 
+                                       style="width: 100%; padding: 10px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px;"
+                                       oninput="searchSocial()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Feed -->
+                    <div>
+                        <!-- Create Post Box -->
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px; padding: 15px;">
+                                <div class="user-avatar" id="socialAvatar" style="width: 50px; height: 50px; font-size: 20px;">U</div>
+                                <div style="flex: 1;">
+                                    <input type="text" id="quickPostInput" placeholder="What's on your mind?" 
+                                           style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; cursor: pointer;"
+                                           onclick="showPostModal()" readonly>
+                                </div>
+                                <button class="btn btn-sm" onclick="showPostModal()" style="background: linear-gradient(135deg, #667eea, #764ba2);">📝 Post</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Feed -->
+                        <div id="socialFeed">
+                            <p style="text-align: center; padding: 40px;">No posts yet. Be the first to share something!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Profile Modal -->
+            <div id="userProfileModal" class="modal">
+                <div class="modal-content" style="max-width: 600px;">
+                    <div class="modal-header">
+                        <h3 class="modal-title">User Profile</h3>
+                        <button class="close-btn" onclick="hideModal('userProfileModal')">&times;</button>
+                    </div>
+                    <div id="userProfileContent" style="padding: 20px;">
+                        <!-- Profile content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Streams Page -->
+            <div id="livestreamsPage" class="page">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title">🎥 Live Streams</h3>
+                        <button class="btn btn-sm" onclick="showStreamSetupModal()" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            🔴 Go Live
+                        </button>
+                    </div>
+                    
+                    <!-- Active Streams -->
+                    <div style="padding: 20px;">
+                        <h4 style="margin-bottom: 15px;">🔴 Live Now</h4>
+                        <div id="activeStreamsGrid" class="live-stream-grid">
+                            <p style="text-align: center; padding: 40px; color: #666;">No one is streaming right now. Be the first to go live!</p>
+                        </div>
+                        
+                        <!-- My Streams -->
+                        <div id="myStreamsSection" style="margin-top: 30px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h4 style="margin: 0;">📹 My Streams</h4>
+                                <button class="btn btn-sm" onclick="toggleMyStreams()" id="toggleMyStreamsBtn" style="background: #667eea; color: white;">
+                                    Show My Streams
+                                </button>
+                            </div>
+                            <div id="myStreamsGrid" class="live-stream-grid" style="display: none;">
+                                <p style="text-align: center; padding: 40px; color: #666;">You haven't created any streams yet.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Public Streams -->
+                        <h4 style="margin-top: 30px; margin-bottom: 15px;">📼 Recent Public Streams</h4>
+                        <div id="recentStreamsGrid" class="live-stream-grid">
+                            <p style="text-align: center; padding: 40px; color: #666;">No recent streams available.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meetings Page -->
+            <div id="meetingsPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Meetings</h3>
+                        <button class="btn btn-sm" onclick="showModal('meetingModal')" id="createMeetingBtn">Create Meeting</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Date</th>
+                                    <th>Location</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meetingsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">No meetings scheduled</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Page -->
+            <div id="chatPage" class="page">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title">Team Chat</h3>
+                        <div id="selectedUserActions" style="display: none; gap: 10px;">
+                            <button class="btn btn-sm" onclick="startVoiceCall()" style="background: #28a745;">
+                                📞 Voice Call
+                            </button>
+                            <button class="btn btn-sm" onclick="startVideoCall()" style="background: #667eea;">
+                                📹 Video Call
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chat-container">
+                        <div class="chat-sidebar">
+                            <h4>Online Users</h4>
+                            <div id="onlineUsers">
+                                <!-- Online users will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <p style="text-align: center;">Select a user to start chatting</p>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="Type a message...">
+                            <button onclick="sendMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Page -->
+            <div id="aiPage" class="page">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title">🤖 Ripo AI Assistant</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-sm" onclick="showAIPostGenerator()" style="background: #667eea;">✨ Generate Post</button>
+                            <button class="btn btn-sm" onclick="clearAIChat()" style="background: #dc3545;">Clear Chat</button>
+                        </div>
+                    </div>
+                    <div class="ai-chat">
+                        <div id="aiMessages" class="ai-messages" style="background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);">
+                            <div class="ai-message assistant" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px; padding: 20px; margin-bottom: 15px;">
+                                <h4 style="margin-bottom: 10px;">👋 Welcome to Ripo AI!</h4>
+                                <p style="line-height: 1.6;">I'm your intelligent team management assistant. I can help you with:</p>
+                                <ul style="margin-top: 10px; padding-left: 20px;">
+                                    <li>📋 Task management and tracking</li>
+                                    <li>👥 Team productivity insights</li>
+                                    <li>📊 Data analysis and reports</li>
+                                    <li>💡 Team management advice</li>
+                                    <li>🎯 Meeting planning and agendas</li>
+                                </ul>
+                                <p style="margin-top: 15px;"><strong>💬 Chat history is automatically saved!</strong></p>
+                            </div>
+                        </div>
+                        <div class="ai-input" style="background: white; padding: 15px; border-top: 2px solid #e1e5e9;">
+                            <div class="suggestion-chips" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                                <div class="chip" onclick="sendAIMessage('What tasks are due tomorrow?')" style="background: #f8f9fa; padding: 10px 15px; border-radius: 20px; cursor: pointer; transition: all 0.3s; border: 1px solid #e1e5e9;">📅 Tasks due tomorrow</div>
+                                <div class="chip" onclick="sendAIMessage('Show me team warnings')" style="background: #f8f9fa; padding: 10px 15px; border-radius: 20px; cursor: pointer; transition: all 0.3s; border: 1px solid #e1e5e9;">⚠️ Team warnings</div>
+                                <div class="chip" onclick="sendAIMessage('How to improve team productivity?')" style="background: #f8f9fa; padding: 10px 15px; border-radius: 20px; cursor: pointer; transition: all 0.3s; border: 1px solid #e1e5e9;">🚀 Productivity tips</div>
+                                <div class="chip" onclick="sendAIMessage('Create a meeting agenda')" style="background: #f8f9fa; padding: 10px 15px; border-radius: 20px; cursor: pointer; transition: all 0.3s; border: 1px solid #e1e5e9;">📝 Meeting agenda</div>
+                            </div>
+                            <div class="ai-input-container" style="display: flex; gap: 10px;">
+                                <input type="text" id="aiInput" placeholder="Ask me anything..." style="flex: 1; padding: 12px; border: 2px solid #e1e5e9; border-radius: 25px; font-size: 16px;">
+                                <button id="sendAIBtn" style="padding: 12px 25px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s;">Send ➤</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pet Menu Button -->
+            <button id="petMenuBtn" onclick="togglePetMenu()" style="display: none; position: fixed; right: 20px; bottom: 20px; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); border: none; color: white; font-size: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 9998; transition: all 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                🐻
+            </button>
+
+            <style>
+                /* Move pet button above mobile nav */
+                @media (max-width: 768px) {
+                    body.v4-ui #petMenuBtn {
+                        bottom: 90px !important; /* Above mobile nav */
+                    }
+                }
+            </style>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Reports</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Reported User</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center;">No reports found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Updates Page -->
+            <div id="updatesPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🆕 Website Updates & Changelog</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 10px;">Version 4.0 - Complete Platform Redesign 🚀</h3>
+                        <p style="margin-bottom: 20px;"><strong>Released:</strong> November 2025</p>
+                        
+                        <!-- v4.0 Launch Video -->
+                        <div style="margin-bottom: 30px; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.3);">
+                            <video controls style="width: 100%; max-height: 500px; display: block; background: #000;">
+                                <source src="e26e47d5-66f8-4208-84fa-ab05ec6c1769.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px; text-align: center;">
+                                <strong>🎬 Watch our v4.0 Launch Trailer!</strong>
+                            </div>
+                        </div>
+                        
+                        <p style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);">
+                            <strong>🎉 BIGGEST UPDATE EVER!</strong> eRipoTeam 4.0 brings a complete visual redesign with glassmorphism UI, powerful new features, and enhanced performance across the entire platform!
+                        </p>
+                        
+                        <h4 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">🎨 New UI & Design</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>✨ Glassmorphism UI:</strong> Beautiful iOS-inspired design with frosted glass effects throughout</li>
+                            <li><strong>🌌 Enhanced Login Page:</strong> Stunning space theme with Jupiter, Neptune, moving moon, asteroids, and more planets</li>
+                            <li><strong>🎬 Epic Intro Cutscene:</strong> Watch an amazing Mars landing video on first login (fullscreen, non-skippable)</li>
+                            <li><strong>🎯 Welcome v4.0 Popup:</strong> Beautiful animated popup showcasing all new features</li>
+                            <li><strong>🔮 Liquid Glass Effects:</strong> Smooth backdrop blur and transparency effects on cards and modals</li>
+                            <li><strong>🎭 Advanced Animations:</strong> Orbital moon movement, floating asteroids, rotating planets</li>
+                            <li><strong>👁️ Upgraded Password Toggle:</strong> Beautiful purple button with hover effects</li>
+                        </ul>
+                        
+                        <h4 style="color: #764ba2; margin-top: 20px; margin-bottom: 10px;">🔔 Push Notifications (OneSignal)</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>📲 Real-time Notifications:</strong> Get notified of important updates even when offline</li>
+                            <li><strong>🔧 OneSignal Integration:</strong> Professional push notification service</li>
+                            <li><strong>🔐 Secure & Private:</strong> Your data stays safe with industry-standard encryption</li>
+                            <li><strong>⚡ Instant Delivery:</strong> Notifications arrive in milliseconds</li>
+                        </ul>
+                        
+                        <h4 style="color: #e74c3c; margin-top: 20px; margin-bottom: 10px;">⭐ Auto Rating System</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>📊 Performance Tracking:</strong> Automatic rating calculation based on warnings and bans</li>
+                            <li><strong>🎯 Real-time Updates:</strong> Ratings update instantly when warnings/bans are issued</li>
+                            <li><strong>⏰ Hourly Sync:</strong> System recalculates ratings every hour for accuracy</li>
+                            <li><strong>👥 Fair & Transparent:</strong> Clear formula: 5 stars - (warnings × 0.5) - (bans × 1.0)</li>
+                        </ul>
+                        
+                        <h4 style="color: #28a745; margin-top: 20px; margin-bottom: 10px;">📹 Fixed Livestreaming</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>🎥 Camera Support Fixed:</strong> Webcam now works perfectly</li>
+                            <li><strong>🎤 Microphone Fixed:</strong> Audio capture working flawlessly</li>
+                            <li><strong>⚙️ Better Device Selection:</strong> Choose your preferred camera and mic</li>
+                            <li><strong>🔊 Audio Visualization:</strong> See your audio levels in real-time</li>
+                        </ul>
+                        
+                        <h4 style="color: #ff6b35; margin-top: 20px; margin-bottom: 10px;">📱 Mobile Enhancements</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>🎯 Bottom Navigation Bar:</strong> Easy access to all features on mobile</li>
+                            <li><strong>📱 Responsive Design:</strong> Perfect layout on all screen sizes</li>
+                            <li><strong>👆 Touch-optimized:</strong> Larger buttons and better touch targets</li>
+                            <li><strong>⚡ Faster Loading:</strong> Optimized performance on mobile devices</li>
+                        </ul>
+                        
+                        <h4 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">💬 Enhanced Chat & AI</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>🤖 Improved Ripo AI:</strong> Smarter responses and better understanding</li>
+                            <li><strong>💬 Better Chat Interface:</strong> Cleaner message bubbles and animations</li>
+                            <li><strong>🎨 Glass Effect Messages:</strong> Beautiful glassmorphism on chat bubbles</li>
+                            <li><strong>✨ Smooth Animations:</strong> Messages slide in with elegant transitions</li>
+                        </ul>
+                        
+                        <h4 style="color: #ffc107; margin-top: 20px; margin-bottom: 10px;">🎃 Theme Changes</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>🌙 Dark Theme Default:</strong> Elegant dark purple gradient</li>
+                            <li><strong>❌ Halloween Theme Removed:</strong> Seasonal elements removed for cleaner look</li>
+                            <li><strong>☀️ Light Theme Available:</strong> Option for users who prefer bright themes</li>
+                        </ul>
+                        
+                        <hr style="margin: 40px 0; border: none; border-top: 2px solid rgba(102, 126, 234, 0.2);">
+                        
+                        <h3 style="color: #667eea; margin-bottom: 10px;">Version 3.0 - Live Streaming & Social Enhancements 🎥</h3>
+                        <p style="margin-bottom: 20px;"><strong>Released:</strong> October 2025</p>
+                        <p style="background: #fff3cd; padding: 15px; border-radius: 10px; border-left: 4px solid #ffc107; margin-bottom: 20px;">
+                            <strong>🎉 Biggest Update Yet!</strong> This is our most significant update with groundbreaking features including live streaming, enhanced social features, and much more!
+                        </p>
+                        
+                        <h4 style="color: #e74c3c; margin-top: 20px; margin-bottom: 10px;">🎥 Live Streaming Feature (NEW!)</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li><strong>📹 Dual Source Support:</strong> Stream from webcam OR share your screen/desktop (perfect for gaming!)</li>
+                            <li><strong>🎤 Real-time Audio Visualization:</strong> See live audio levels with animated bars - watch them move when you talk!</li>
+                            <li><strong>⚙️ Quality Settings:</strong> Choose 480p, 720p HD, or 1080p Full HD quality</li>
+                            <li><strong>📹 My Streams Management:</strong> View all your past streams in one place</li>
+                            <li><strong>✏️ Edit Streams:</strong> Update title, description, tags, and category anytime</li>
+                            <li><strong>🗑️ Delete Streams:</strong> Remove streams you no longer want</li>
+                            <li><strong>🔒 Privacy Control:</strong> Make streams Public or Private with one click</li>
+                            <li><strong>🌐 Public/Private:</strong> Public streams appear in "Recent Public Streams", private only in "My Streams"</li>
+                            <li>Configure stream title, description, tags, and category before going live</li>
+                            <li>Real-time viewer count and engagement stats</li>
+                            <li>Live chat with instant messaging during streams</li>
+                            <li>Like and interact with live streams in real-time</li>
+                            <li>Dedicated Live Streams page showing active and recent streams</li>
+                            <li>Advanced device testing with visual/audio feedback</li>
+                            <li>Toggle camera and microphone on/off during stream</li>
+                            <li>Professional stream preview before going live</li>
+                        </ul>
+                        
+                        <h4 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">📱 Social Page Improvements</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>✏️ Edit your own posts anytime</li>
+                            <li>🗑️ Delete your own posts</li>
+                            <li>👮 Admins and owners can delete any post (moderation)</li>
+                            <li>Enhanced post dropdown menu with better styling</li>
+                            <li>Post edited timestamp tracking</li>
+                        </ul>
+                        
+                        <h4 style="color: #28a745; margin-top: 20px; margin-bottom: 10px;">🔧 Fixes & Improvements</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Fixed Halloween update year (2024 → 2025)</li>
+                            <li>Improved permission system for post management</li>
+                            <li>Better modal styling and animations</li>
+                            <li>Enhanced real-time updates across the platform</li>
+                        </ul>
+                        
+                        <hr style="margin: 30px 0; border: none; border-top: 2px solid #e1e5e9;">
+                        
+                        <h3 style="color: #667eea; margin-bottom: 10px;">Version 2.0 - Halloween Special Update 🎃</h3>
+                        <p style="margin-bottom: 20px;"><strong>Released:</strong> October 2025</p>
+                        
+                        <h4 style="color: #ff6b35; margin-top: 20px; margin-bottom: 10px;">🎃 Halloween Features</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Flying bats animation across the website</li>
+                            <li>Pumpkin and ghost decorations</li>
+                            <li>Spooky Halloween theme (enabled by default)</li>
+                            <li>Glowing orange effects and animations</li>
+                            <li>Halloween-themed icons and colors</li>
+                            <li>Users can toggle Halloween mode on/off in settings</li>
+                        </ul>
+                        
+                        <h4 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">🤖 Ripo AI Enhancements</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Chat history now saves and loads automatically</li>
+                            <li>Enhanced AI responses with code highlighting</li>
+                            <li>Copy button for easy message copying</li>
+                            <li>Better conversation flow and context</li>
+                            <li>Improved UI design for AI chat</li>
+                        </ul>
+                        
+                        <h4 style="color: #28a745; margin-top: 20px; margin-bottom: 10px;">🌙 Theme & Appearance</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>New Dark Mode option</li>
+                            <li>Halloween Mode (default)</li>
+                            <li>Smooth theme transitions</li>
+                            <li>Better mobile responsiveness</li>
+                            <li>Enhanced animations throughout</li>
+                        </ul>
+                        
+                        <h4 style="color: #dc3545; margin-top: 20px; margin-bottom: 10px;">🔧 Bug Fixes</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Fixed tasks not showing for members</li>
+                            <li>Fixed warnings and bans visibility for members</li>
+                            <li>Fixed ratings display for members</li>
+                            <li>Fixed attendance page - now shows all users with proper buttons</li>
+                            <li>Fixed online status accuracy</li>
+                            <li>Improved mobile layout and responsiveness</li>
+                        </ul>
+                        
+                        <h4 style="color: #ffc107; margin-top: 20px; margin-bottom: 10px;">🔐 Security & Features</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Added password change feature for all users</li>
+                            <li>Owners can now change user passwords</li>
+                            <li>Enhanced password security</li>
+                            <li>Better permission controls</li>
+                            <li>Improved user management</li>
+                        </ul>
+                        
+                        <h4 style="color: #6c757d; margin-top: 20px; margin-bottom: 10px;">🔊 Sound Effects</h4>
+                        <ul style="margin-left: 20px; margin-bottom: 20px;">
+                            <li>Added click sounds</li>
+                            <li>Notification sounds</li>
+                            <li>Success and error sound effects</li>
+                            <li>Sound toggle in settings</li>
+                            <li>Customizable sound preferences</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settingsPage" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Settings</h3>
+                    </div>
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label for="settingsDisplayName">Display Name</label>
+                            <input type="text" id="settingsDisplayName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="settingsBio">Bio</label>
+                            <textarea id="settingsBio" rows="3" style="resize: vertical;" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        
+                        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #667eea;">👤 Advanced Profile Customization</h3>
+                        
+                        <div class="form-group">
+                            <label for="settingsHobbies">Hobbies & Interests</label>
+                            <input type="text" id="settingsHobbies" placeholder="Gaming, Reading, Sports, Music...">
+                            <small style="color: #666;">Separate with commas</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsLocation">Location</label>
+                            <input type="text" id="settingsLocation" placeholder="City, Country">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsWebsite">Personal Website</label>
+                            <input type="url" id="settingsWebsite" placeholder="https://yourwebsite.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsTwitter">Twitter/X</label>
+                            <input type="text" id="settingsTwitter" placeholder="@username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsGithub">GitHub</label>
+                            <input type="text" id="settingsGithub" placeholder="username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsLinkedIn">LinkedIn</label>
+                            <input type="text" id="settingsLinkedIn" placeholder="username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsProfilePicture">Profile Picture URL</label>
+                            <input type="url" id="settingsProfilePicture" placeholder="https://i.imgur.com/yourimage.png">
+                            <small style="color: #666;">Use an image hosting service like Imgur, Cloudinary, or direct URL</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="settingsBannerImage">Banner Image URL</label>
+                            <input type="url" id="settingsBannerImage" placeholder="https://i.imgur.com/yourbanner.png">
+                            <small style="color: #666;">Recommended size: 1500x500px</small>
+                        </div>
+                        
+                        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #667eea;">Theme Settings</h3>
+                        <div class="form-group">
+                            <label>Select Theme:</label>
+                            <div style="display: flex; gap: 20px; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="radio" name="theme" value="dark" checked>
+                                    🌙 Dark
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="radio" name="theme" value="light">
+                                    ☀️ Light
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="enableSounds">
+                                🔊 Enable Sound Effects
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="enableNotifications" checked>
+                                🔔 Enable Notifications
+                            </label>
+                        </div>
+                        
+                        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #ff6b35;">Privacy Settings</h3>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="isPrivateProfile">
+                                🔒 Make My Profile Private
+                            </label>
+                            <small style="color: #666; margin-left: 30px;">Private profiles can only be viewed by followers</small>
+                        </div>
+                        
+                        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #dc3545;">Change Password</h3>
+                        <div class="form-group password-container">
+                            <label for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current password">
+                            <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">👁️</button>
+                        </div>
+                        <div class="form-group password-container">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password">
+                            <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">👁️</button>
+                        </div>
+                        <div class="form-group password-container">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                            <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                        </div>
+                        
+                        <button type="submit" class="btn">Save Changes</button>
+                    </form>
+                    <div style="margin-top: 20px;">
+                        <p><strong>App Version:</strong> 4.0 🚀</p>
+                        <p><strong>Latest Update:</strong> Complete Platform Redesign - November 2025</p>
+                        <p style="color: #667eea; font-weight: 600;">✨ New: Glassmorphism UI, GIF Support, Media Uploads, Verification System & More!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beta Features Page (Admin/Owner Only) -->
+            <div id="betaFeaturesPage" class="page">
+                <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-bottom: 20px;">
+                    <div style="padding: 25px;">
+                        <h2 style="margin: 0 0 10px 0;">🧪 Beta Features Lab</h2>
+                        <p style="margin: 0; opacity: 0.9;">Test upcoming features before they go live!</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚡ Version 4.0 Features</h3>
+                        <span style="background: #ffc107; color: #000; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold;">COMING NOV 1</span>
+                    </div>
+                    
+                    <!-- Toggle Switch for New UI -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">✨ New Glassmorphism UI</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Enable the new iOS-inspired liquid glass design</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaNewUI" onchange="toggleBetaFeature('newUI', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Personal To-Do Tasks -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">✅ Personal To-Do Tasks</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Create private tasks just for yourself</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaPersonalTasks" onchange="toggleBetaFeature('personalTasks', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Profile Customization -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">👤 Advanced Profile Customization</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Bio, hobbies, social links, profile pictures & banners</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaProfileCustom" onchange="toggleBetaFeature('profileCustom', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Verification Badges -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">✓ Verification System</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Give verified badges to trusted accounts</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaVerification" onchange="toggleBetaFeature('verification', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Media Uploads -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">📸 Media Uploads</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Upload images & videos to posts (using external CDN)</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaMediaUpload" onchange="toggleBetaFeature('mediaUpload', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Native UI -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e1e5e9;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">📱 Mobile Native UI</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Bottom navigation bar with icons for mobile users</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaMobileUI" onchange="toggleBetaFeature('mobileUI', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Push Notifications -->
+                    <div style="padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">🔔 Push Notifications (OneSignal)</h4>
+                                <p style="margin: 0; color: #666; font-size: 14px;">Get notifications even when you're offline</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaPushNotif" onchange="toggleBetaFeature('pushNotif', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beta Status Card -->
+                <div class="card" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+                    <div style="padding: 20px;">
+                        <h3 style="margin: 0 0 10px 0;">📊 Beta Testing Status</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px;">
+                            <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 12px; opacity: 0.8;">Features Enabled</div>
+                                <div style="font-size: 28px; font-weight: bold;" id="betaEnabledCount">0</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 12px; opacity: 0.8;">Days Until v4.0</div>
+                                <div style="font-size: 28px; font-weight: bold;" id="daysUntilV4">-</div>
+                            </div>
+                        </div>
+                        <p style="margin: 15px 0 0 0; opacity: 0.9; font-size: 14px;">⚠️ Beta features may be unstable. Report issues to admins!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games Page -->
+            <div id="gamesPage" class="page">
+                <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-bottom: 20px;">
+                    <div style="padding: 25px;">
+                        <h2 style="margin: 0 0 10px 0; font-size: 28px;">🎮 Games Arcade</h2>
+                        <p style="margin: 0; opacity: 0.9; font-size: 16px;">Play solo or challenge your teammates!</p>
+                    </div>
+                </div>
+
+                <!-- Game Categories -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-sm" onclick="filterGames('all')" id="filterAll" style="background: #667eea;">All Games</button>
+                    <button class="btn btn-sm btn-secondary" onclick="filterGames('singleplayer')" id="filterSingle">Single Player</button>
+                    <button class="btn btn-sm btn-secondary" onclick="filterGames('multiplayer')" id="filterMulti">Multiplayer</button>
+                    <button class="btn btn-sm btn-secondary" onclick="filterGames('arcade')" id="filterArcade">Arcade</button>
+                    <button class="btn btn-sm btn-secondary" onclick="filterGames('puzzle')" id="filterPuzzle">Puzzle</button>
+                    <button class="btn btn-sm btn-secondary" onclick="filterGames('racing')" id="filterRacing">Racing</button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-bar" style="margin-bottom: 20px;">
+                    <input type="text" id="gameSearch" placeholder="🔍 Search games..." onkeyup="searchGames()" style="width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 25px; font-size: 16px;">
+                </div>
+
+                <!-- Games Grid -->
+                <div id="gamesGrid" class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+                    <!-- Games will be populated here -->
+                </div>
+
+                <!-- Game Canvas Container (Hidden by default) -->
+                <div id="gameContainer" class="card" style="display: none; margin-top: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 id="currentGameTitle">Game</h3>
+                        <button class="btn btn-sm btn-danger" onclick="closeGame()">✖ Close Game</button>
+                    </div>
+                    <div id="gameCanvas" style="text-align: center; padding: 20px; background: #000; border-radius: 10px; position: relative;">
+                        <!-- Game canvas will be inserted here -->
+                    </div>
+                    <div id="gameControls" style="margin-top: 15px; text-align: center;">
+                        <!-- Game-specific controls will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Onboarding Overlay -->
+    <div id="onboardingOverlay" class="onboarding-overlay">
+        <div class="onboarding-content">
+            <div class="step-indicator">
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            
+            <div class="onboarding-step active">
+                <h3>Welcome to eRipoTeam!</h3>
+                <p>This is your dashboard where you can see team overview and quick actions.</p>
+            </div>
+            
+            <div class="onboarding-step">
+                <h3>Tasks Management</h3>
+                <p>Create and manage tasks for your team members. Track progress and deadlines.</p>
+            </div>
+            
+            <div class="onboarding-step">
+                <h3>Team Communication</h3>
+                <p>Use the chat feature for real-time communication and social posts for updates.</p>
+            </div>
+            
+            <div class="onboarding-step">
+                <h3>AI Assistant</h3>
+                <p>Get help from Ripo AI for questions about your team, tasks, and productivity tips.</p>
+            </div>
+            
+            <div class="onboarding-step">
+                <h3>Settings & Profile</h3>
+                <p>Customize your profile and app settings to match your preferences.</p>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="skipOnboarding()">Skip Tutorial</button>
+                <button class="btn" onclick="nextOnboardingStep()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals will be added by JavaScript -->
+    <div id="modalsContainer"></div>
+
+    <!-- Mobile Bottom Navigation (v4.0) -->
+    <div class="mobile-bottom-nav" id="mobileBottomNav">
+        <a href="#" class="mobile-nav-item" data-page="dashboard">
+            <span class="icon">🏠</span>
+            <span class="label">Home</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="tasks">
+            <span class="icon">✅</span>
+            <span class="label">Tasks</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="social">
+            <span class="icon">📱</span>
+            <span class="label">Social</span>
+        </a>
+        <a href="#" class="mobile-nav-item mobile-nav-more" onclick="toggleMobileMore(event)">
+            <span class="icon">⋯</span>
+            <span class="label">More</span>
+            <div class="mobile-more-menu" id="mobileMoreMenu">
+                <a href="#" class="mobile-more-item" data-page="warnings">⚠️ Warnings</a>
+                <a href="#" class="mobile-more-item" data-page="bans">🚫 Bans</a>
+                <a href="#" class="mobile-more-item" data-page="attendance">📅 Attendance</a>
+                <a href="#" class="mobile-more-item" data-page="ratings">⭐ Ratings</a>
+                <a href="#" class="mobile-more-item" data-page="users">👥 Users</a>
+                <a href="#" class="mobile-more-item" data-page="livestreams">🎥 Streams</a>
+                <a href="#" class="mobile-more-item" data-page="meetings">📋 Meetings</a>
+                <a href="#" class="mobile-more-item" data-page="chat">💬 Chat</a>
+                <a href="#" class="mobile-more-item" data-page="ai">🤖 Ripo AI</a>
+                <a href="#" class="mobile-more-item" data-page="games">🎮 Games</a>
+                <a href="#" class="mobile-more-item" data-page="updates">🆕 Updates</a>
+                <a href="#" class="mobile-more-item" data-page="reports">📋 Reports</a>
+                <a href="#" class="mobile-more-item" data-page="betaFeatures">🧪 Beta</a>
+                <a href="#" class="mobile-more-item" data-page="settings">⚙️ Settings</a>
+                <a href="#" class="mobile-more-item" onclick="signOut()">🚪 Sign Out</a>
+            </div>
+        </a>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

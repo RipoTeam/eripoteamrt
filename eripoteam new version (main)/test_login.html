@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <h1>Firebase Login Test</h1>
+    <div id="status">Testing Firebase connection...</div>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCtl3DQ9DKQHjNjL6z1W73xEmQOGHlY97o",
+            authDomain: "eripoteam.firebaseapp.com",
+            projectId: "eripoteam",
+            storageBucket: "eripoteam.firebasestorage.app",
+            messagingSenderId: "537870913283",
+            appId: "1:537870913283:web:a849b3839ff78d52962336",
+            measurementId: "G-WYSNSER1LF"
+        };
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth();
+            
+            document.getElementById('status').innerHTML = 'Firebase initialized successfully!<br>Attempting login...';
+            
+            // Test login
+            auth.signInWithEmailAndPassword('ripoteam5@gmail.com', '605633756.ll')
+                .then((userCredential) => {
+                    document.getElementById('status').innerHTML = 'Login successful!<br>User: ' + userCredential.user.email;
+                })
+                .catch((error) => {
+                    document.getElementById('status').innerHTML = 'Login failed: ' + error.message;
+                });
+        } catch (error) {
+            document.getElementById('status').innerHTML = 'Firebase initialization failed: ' + error.message;
+        }
+    </script>
+</body>
+</html>

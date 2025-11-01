@@ -1,0 +1,207 @@
+<!-- ========================================== -->
+<!-- COMPLETELY REDESIGNED PAGES - COPY THIS -->
+<!-- ========================================== -->
+
+            <!-- Settings Page - REDESIGNED -->
+            <div id="settingsPage" class="page">
+                <h1 style="color: white; font-size: 32px; margin-bottom: 30px;">⚙️ Settings</h1>
+                
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: white; margin-bottom: 20px;">👤 Profile Settings</h2>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: white; margin-bottom: 10px; font-weight: bold;">Display Name</label>
+                        <input type="text" id="settingsDisplayName" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #667eea; font-size: 16px;" placeholder="Your name">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: white; margin-bottom: 10px; font-weight: bold;">Bio</label>
+                        <textarea id="settingsBio" rows="3" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #667eea; font-size: 16px; resize: vertical;" placeholder="Tell us about yourself"></textarea>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: white; margin-bottom: 20px;">🎨 Theme Settings</h2>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; color: white; font-size: 18px; margin-bottom: 10px;">
+                            <input type="radio" name="theme" value="halloween" checked style="width: 20px; height: 20px; margin-right: 10px;">
+                            🎃 Halloween Theme
+                        </label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; color: white; font-size: 18px; margin-bottom: 10px;">
+                            <input type="radio" name="theme" value="dark" style="width: 20px; height: 20px; margin-right: 10px;">
+                            🌙 Dark Theme
+                        </label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; color: white; font-size: 18px;">
+                            <input type="radio" name="theme" value="light" style="width: 20px; height: 20px; margin-right: 10px;">
+                            ☀️ Light Theme
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: white; margin-bottom: 20px;">🔔 Notifications</h2>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; color: white; font-size: 18px;">
+                            <input type="checkbox" id="enableSounds" style="width: 20px; height: 20px; margin-right: 10px;">
+                            🔊 Enable Sound Effects
+                        </label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: flex; align-items: center; color: white; font-size: 18px;">
+                            <input type="checkbox" id="enableNotifications" checked style="width: 20px; height: 20px; margin-right: 10px;">
+                            🔔 Enable Push Notifications
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: white; margin-bottom: 20px;">🎃 Halloween Countdown</h2>
+                    <div id="halloweenCountdown" style="text-align: center; padding: 20px; background: linear-gradient(135deg, #ff6b35, #f7931e); border-radius: 15px;">
+                        <h3 style="color: white; margin: 0 0 15px 0; font-size: 24px;">Halloween Theme Ends In:</h3>
+                        <div id="countdownDisplay" style="color: white; font-size: 36px; font-weight: bold; margin-bottom: 10px;">Loading...</div>
+                        <p style="color: white; margin: 0; opacity: 0.9;">v4.0 launches after countdown!</p>
+                    </div>
+                </div>
+
+                <button onclick="saveSettings()" class="btn" style="padding: 15px 40px; font-size: 18px; margin-top: 20px;">💾 Save Settings</button>
+            </div>
+
+            <!-- Beta Features Page - REDESIGNED -->
+            <div id="betaFeaturesPage" class="page">
+                <h1 style="color: white; font-size: 32px; margin-bottom: 30px;">🧪 Beta Features Lab</h1>
+                
+                <div class="card" style="padding: 30px; margin-bottom: 20px; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                    <h2 style="color: white; margin-bottom: 15px; font-size: 28px;">🚀 v4.0 Launch Cutscene</h2>
+                    <p style="color: white; margin-bottom: 20px; font-size: 18px; opacity: 0.9;">Preview the epic Mars landing cutscene that will play when v4.0 launches!</p>
+                    <button onclick="showSpaceCutscene()" style="background: rgba(255,255,255,0.2); border: 2px solid white; color: white; padding: 15px 30px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 18px;">▶️ Preview Cutscene</button>
+                </div>
+
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <h2 style="color: white; margin: 0;">⚡ Version 4.0 Features</h2>
+                        <span style="background: #ffc107; color: #000; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold;">COMING NOV 1</span>
+                    </div>
+                    
+                    <div style="padding: 25px; border-bottom: 2px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: white; margin: 0 0 10px 0; font-size: 20px;">✨ New Glassmorphism UI</h3>
+                                <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 16px;">Enable the new iOS-inspired liquid glass design</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaNewUI" onchange="toggleBetaFeature('newUI', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="padding: 25px; border-bottom: 2px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: white; margin: 0 0 10px 0; font-size: 20px;">✅ Personal To-Do Tasks</h3>
+                                <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 16px;">Create private tasks just for yourself</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaPersonalTasks" onchange="toggleBetaFeature('personalTasks', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="padding: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: white; margin: 0 0 10px 0; font-size: 20px;">👤 Advanced Profile Customization</h3>
+                                <p style="color: rgba(255,255,255,0.7); margin: 0; font-size: 16px;">Bio, hobbies, social links, profile pictures & banners</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="betaProfileCustom" onchange="toggleBetaFeature('profileCustom', this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page - REDESIGNED -->
+            <div id="reportsPage" class="page">
+                <h1 style="color: white; font-size: 32px; margin-bottom: 30px;">📋 Reports</h1>
+                
+                <div class="card" style="padding: 30px;">
+                    <h2 style="color: white; margin-bottom: 20px; font-size: 24px;">User Reports</h2>
+                    <div class="table-container">
+                        <table class="table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(102, 126, 234, 0.3);">
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Type</th>
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Reported User</th>
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Reason</th>
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Date</th>
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Status</th>
+                                    <th style="padding: 15px; text-align: left; color: white; font-size: 16px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTableBody">
+                                <tr>
+                                    <td colspan="6" style="padding: 30px; text-align: center; color: white; font-size: 18px;">No reports found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Updates Page - REDESIGNED -->
+            <div id="updatesPage" class="page">
+                <h1 style="color: white; font-size: 32px; margin-bottom: 30px;">🆕 Updates & Changelog</h1>
+                
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: #667eea; margin-bottom: 15px; font-size: 28px;">Version 4.0 - COMING SOON 🚀</h2>
+                    <p style="color: white; margin-bottom: 20px; font-size: 18px;"><strong>Release Date:</strong> November 1, 2025</p>
+                    <div style="background: rgba(255, 193, 7, 0.2); padding: 20px; border-radius: 12px; border-left: 4px solid #ffc107; margin-bottom: 25px;">
+                        <p style="color: white; margin: 0; font-size: 16px;"><strong>🎉 BIGGEST UPDATE EVER!</strong> Complete UI redesign with glassmorphism, push notifications, auto rating system, and more!</p>
+                    </div>
+
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 22px;">🎨 New Features:</h3>
+                    <ul style="color: white; font-size: 16px; line-height: 1.8; margin-left: 20px;">
+                        <li><strong>Glassmorphism UI:</strong> Beautiful iOS-inspired design</li>
+                        <li><strong>Push Notifications:</strong> OneSignal integration</li>
+                        <li><strong>Auto Rating System:</strong> Performance tracking</li>
+                        <li><strong>Fixed Livestreaming:</strong> Camera and mic support</li>
+                        <li><strong>Mobile Bottom Nav:</strong> Better mobile experience</li>
+                        <li><strong>Enhanced Chat:</strong> Improved messaging</li>
+                    </ul>
+                </div>
+
+                <div class="card" style="padding: 30px; margin-bottom: 20px;">
+                    <h2 style="color: #667eea; margin-bottom: 15px; font-size: 28px;">Version 3.5 - Live Streaming 🎥</h2>
+                    <p style="color: white; margin-bottom: 20px; font-size: 18px;"><strong>Released:</strong> October 2025</p>
+                    
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 22px;">Features Added:</h3>
+                    <ul style="color: white; font-size: 16px; line-height: 1.8; margin-left: 20px;">
+                        <li><strong>Live Streaming:</strong> Webcam and screen sharing</li>
+                        <li><strong>Audio Visualization:</strong> Real-time audio levels</li>
+                        <li><strong>Quality Settings:</strong> 480p, 720p, 1080p</li>
+                        <li><strong>Stream Management:</strong> Edit and delete streams</li>
+                        <li><strong>Social Features:</strong> Enhanced posting</li>
+                        <li><strong>Sound Effects:</strong> UI sounds</li>
+                    </ul>
+                </div>
+
+                <div class="card" style="padding: 30px;">
+                    <h2 style="color: #667eea; margin-bottom: 15px; font-size: 28px;">Version 3.0 - Social & UI 💬</h2>
+                    <p style="color: white; margin-bottom: 20px; font-size: 18px;"><strong>Released:</strong> September 2025</p>
+                    
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 22px;">Features Added:</h3>
+                    <ul style="color: white; font-size: 16px; line-height: 1.8; margin-left: 20px;">
+                        <li><strong>Social Posts:</strong> Share updates with team</li>
+                        <li><strong>Comments:</strong> Discuss posts</li>
+                        <li><strong>Reactions:</strong> Like and react</li>
+                        <li><strong>Chat System:</strong> Real-time messaging</li>
+                        <li><strong>Online Status:</strong> See who's online</li>
+                        <li><strong>Improved UI:</strong> Better design</li>
+                    </ul>
+                </div>
+            </div>

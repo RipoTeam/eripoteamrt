@@ -1,0 +1,122 @@
+🔥 FIREBASE FIRESTORE RULES SETUP 🔥
+
+==========================================
+RESTORE YOUR ORIGINAL RULES:
+==========================================
+
+Go to Firebase Console:
+1. Open https://console.firebase.google.com
+2. Select your project
+3. Click "Firestore Database" in left menu
+4. Click "Rules" tab at the top
+5. REPLACE ALL THE RULES with this:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow anyone to read and write anything
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+```
+
+6. Click "Publish"
+
+⚠️ NOTE: These rules are VERY OPEN (no security)
+- Anyone can read/write any data
+- Good for development/testing
+- NOT recommended for production
+
+==========================================
+WHAT WAS THE PROBLEM:
+==========================================
+
+The JavaScript error was:
+```
+Cannot access 'liveStreamsListener' before initialization
+```
+
+This was a VARIABLE HOISTING issue in JavaScript.
+
+BEFORE (Broken):
+```javascript
+let liveStreamsListener = null;  // Declared at top
+
+async function loadLiveStreams() {
+    if (liveStreamsListener) {  // ❌ Temporal dead zone error
+        liveStreamsListener();
+    }
+    liveStreamsListener = db.collection(...);
+}
+```
+
+AFTER (Fixed):
+```javascript
+// No declaration at top
+
+async function loadLiveStreams() {
+    if (window.liveStreamsListener) {  // ✅ Works!
+        window.liveStreamsListener();
+    }
+    window.liveStreamsListener = db.collection(...);
+}
+```
+
+By using `window.liveStreamsListener` we avoid the hoisting issue.
+
+==========================================
+TESTING AFTER FIX:
+==========================================
+
+1. Make sure Firebase rules are published
+2. Upload the new app.js
+3. Clear browser cache (Ctrl+Shift+Delete)
+4. Refresh page
+5. Click "Live Streams"
+6. Console should show:
+   ```
+   🚀 loadLiveStreams() CALLED
+   🔍 Loading live streams, activeGrid element: FOUND
+   📡 Setting up real-time listener for live streams...
+   📡 Live streams updated: X active streams
+   ```
+7. NO ERROR ALERTS!
+
+==========================================
+IF IT STILL DOESN'T WORK:
+==========================================
+
+1. Check browser console for errors
+2. Verify you're logged in (authenticated)
+3. Try this in console:
+   ```javascript
+   firebase.auth().currentUser
+   ```
+   Should return user object, not null
+
+4. Test Firebase connection:
+   ```javascript
+   db.collection('livestreams').get().then(snap => {
+       console.log('Got', snap.size, 'streams');
+   }).catch(err => {
+       console.error('Error:', err);
+   });
+   ```
+
+5. If you see "permission denied" errors:
+   - Double check Firebase rules are published
+   - Make sure you clicked "Publish" button
+   - Wait 30 seconds for rules to propagate
+
+==========================================
+SUMMARY:
+==========================================
+
+✅ FIXED: Variable hoisting issue with liveStreamsListener
+✅ FIXED: Changed from `let liveStreamsListener` to `window.liveStreamsListener`
+✅ RESTORED: Your original Firebase rules (allow all)
+
+🚀 Upload app.js and test!

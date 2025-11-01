@@ -1,0 +1,14 @@
+{
+  "name": "eripoteam",
+  "version": "2.0.0",
+  "description": "eRipoTeam - Team Management Platform",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "build": "echo 'No build step needed'",
+    "deploy": "netlify deploy --prod --dir ."
+  },
+  "keywords": ["team", "management", "firebase", "dashboard"],
+  "author": "eRipoTeam",
+  "license": "MIT"
+}
